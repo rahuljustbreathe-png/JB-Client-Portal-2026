@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JB Client Dashboard 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--navy2:#112240;--teal:#00C9A7;--teal2:#00A88C;
+  --gold:#FFB700;--red:#FF4757;--green:#2ED573;--blue:#3D8EFF;
+  --purple:#A55EEA;--orange:#FF6B35;
+  --bg:#F4F7FB;--surface:#fff;--surface2:#F8FAFC;
+  --border:#E2E8F0;--text:#0F172A;--muted:#64748B;--muted2:#94A3B8;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+/* TOPBAR */
+.topbar{background:var(--navy);height:56px;display:flex;align-items:center;padding:0 20px;position:sticky;top:0;z-index:300;box-shadow:0 2px 16px rgba(0,0,0,0.3)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:30px;height:30px;background:var(--teal);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.brand-icon svg{width:16px;height:16px;fill:#fff}
+.brand-name{color:#fff;font-size:14px;font-weight:700}
+.brand-sub{color:#64A0C8;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sync-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:4px 12px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.sync-dot.saving{background:var(--gold);animation:blink 0.7s infinite}
+.sync-dot.err{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.sync-text{color:#94BDDA;font-size:11px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.btn svg{width:13px;height:13px;flex-shrink:0}
+.btn-teal{background:var(--teal);color:#fff}.btn-teal:hover{background:var(--teal2)}
+.btn-gold{background:var(--gold);color:#0A1628}.btn-gold:hover{background:#E5A500}
+.btn-green{background:#16A34A;color:#fff}.btn-green:hover{background:#15803D}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#e0424f}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:#2563EB}
+.btn-ghost{background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15)}.btn-ghost:hover{background:rgba(255,255,255,0.14)}
+.btn-outline{background:var(--surface2);color:var(--muted);border:1.5px solid var(--border)}.btn-outline:hover{border-color:var(--teal);color:var(--teal)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
+.btn-icon{width:30px;height:30px;padding:0;border-radius:7px;justify-content:center}
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#1a3a6e 100%);padding:24px 20px 20px}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.hero h1{font-size:20px;font-weight:700;color:#fff;margin-bottom:3px}
+.hero p{font-size:12px;color:#7EB2D6}
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:960px){.kpi-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:500px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:11px;padding:12px 14px;border-bottom-width:3px}
+.kpi-lbl{font-size:10px;color:#7EB2D6;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px;font-weight:600}
+.kpi-val{font-size:24px;font-weight:700;color:#fff}
+.kpi-sub{font-size:10px;color:#4A7A9B;margin-top:2px}
+/* TOOLBAR */
+.toolbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:56px;z-index:200}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-wrap svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--muted2);fill:none;stroke-width:2}
+.search-inp{width:100%;padding:7px 10px 7px 30px;border:1.5px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;background:var(--surface2);color:var(--text);outline:none}
+.search-inp:focus{border-color:var(--teal)}
+.sel{padding:7px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;background:var(--surface2);color:var(--text);cursor:pointer;outline:none;font-weight:500}
+.sel:focus{border-color:var(--teal)}
+/* MAIN */
+.main{padding:16px 20px;max-width:1800px;margin:0 auto}
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.client-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;transition:all 0.2s}
+.client-card:hover{border-color:var(--teal);box-shadow:0 4px 20px rgba(0,201,167,0.1);transform:translateY(-2px)}
+.card-hdr{padding:14px 16px 10px;display:flex;align-items:flex-start;gap:10px}
+.avatar{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.card-title h3{font-size:14px;font-weight:700;margin-bottom:1px}
+.card-title span{font-size:11px;color:var(--muted)}
+.card-qty{font-family:'DM Mono',monospace;font-size:22px;font-weight:700;margin-left:auto}
+.card-meta{padding:0 16px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.meta-box{background:var(--surface2);border-radius:7px;padding:7px 9px}
+.meta-lbl{font-size:9px;color:var(--muted2);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:1px}
+.meta-val{font-size:14px;font-weight:700}
+.card-footer{padding:9px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.t-avail{background:#DCFCE7;color:#166534}
+.t-return{background:#FEE2E2;color:#991B1B}
+.t-notinst{background:#FEF3C7;color:#92400E}
+.t-sub{background:#EFF6FF;color:#1D4ED8}
+.card-actions{margin-left:auto;display:flex;gap:5px}
+/* TABLE */
+.tbl-wrap{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1000px}
+thead th{background:var(--navy);padding:10px 12px;text-align:left;font-size:10px;font-weight:600;color:#7EB2D6;text-transform:uppercase;letter-spacing:0.6px;white-space:nowrap}
+th.c{text-align:center}
+tbody tr{border-bottom:1px solid #F1F5F9;transition:background 0.1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#F0FDFB}
+td{padding:9px 12px;vertical-align:middle;font-size:13px}
+td.c{text-align:center}
+.loc-badge{display:inline-flex;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.st-badge{display:inline-flex;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px}
+.st-available{background:#DCFCE7;color:#166534}
+.st-return{background:#FEE2E2;color:#991B1B}
+.st-notinstalled{background:#FEF3C7;color:#92400E}
+.act-btns{display:flex;gap:4px;justify-content:center}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(10,22,40,0.85);z-index:500;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:16px;width:100%;max-width:640px;box-shadow:0 24px 60px rgba(0,0,0,0.5);margin:auto;overflow:hidden;max-height:95vh;overflow-y:auto}
+.modal-hdr{background:var(--navy);padding:18px 22px;display:flex;align-items:center;justify-content:space-between}
+.modal-hdr h2{color:#fff;font-size:16px;font-weight:700}
+.modal-hdr p{color:#7EB2D6;font-size:11px;margin-top:2px}
+.modal-close{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;color:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;background:var(--surface2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.single{grid-template-columns:1fr}
+.form-row.triple{grid-template-columns:1fr 1fr 1fr}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);outline:none;background:var(--surface2)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);background:#fff}
+.field textarea{min-height:70px;resize:vertical}
+.field .hint{font-size:10px;color:var(--muted2);margin-top:3px}
+.section-divider{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin:18px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+/* CLIENT DETAIL MODAL */
+.detail-modal{max-width:760px}
+.delivery-item{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px}
+.delivery-item:hover{border-color:var(--teal)}
+.di-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.di-info{flex:1}
+.di-info strong{font-size:13px;font-weight:700;display:block;margin-bottom:2px}
+.di-info span{font-size:11px;color:var(--muted)}
+.di-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+/* PDF SECTION */
+.pdf-zone{border:2px dashed var(--border);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--surface2);margin-bottom:12px}
+.pdf-zone:hover,.pdf-zone.over{border-color:var(--teal);background:#F0FDFB}
+.pdf-zone svg{width:28px;height:28px;stroke:var(--muted2);fill:none;stroke-width:1.5;margin:0 auto 6px;display:block}
+.pdf-zone p{font-size:12px;color:var(--muted);font-weight:500}
+.pdf-zone small{font-size:10px;color:var(--muted2)}
+.pdf-item{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:6px}
+.pdf-item:hover{border-color:var(--teal)}
+.pdf-item-info{flex:1}
+.pdf-item-info .name{font-size:12px;font-weight:600;color:var(--text)}
+.pdf-item-info .meta{font-size:10px;color:var(--muted2)}
+.pdf-storage-note{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px 14px;font-size:11px;color:#1D4ED8;margin-bottom:14px;line-height:1.6}
+/* CONFIRM MODAL */
+.confirm-modal{max-width:420px}
+.confirm-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 14px}
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;font-size:12px;z-index:9999;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all 0.25s;max-width:340px;box-shadow:0 4px 20px rgba(0,0,0,0.3);font-weight:500}
+.toast.show{transform:translateY(0);opacity:1}
+.t-ico{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.t-ok{background:var(--teal)}.t-err{background:var(--red)}.t-info{background:var(--blue)}
+.hidden{display:none}
+.view-toggle{display:flex;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;overflow:hidden}
+.vb{padding:6px 12px;border:none;background:transparent;cursor:pointer;font-size:12px;color:var(--muted);transition:all 0.15s;font-weight:500;font-family:'Plus Jakarta Sans',sans-serif}
+.vb.active{background:var(--navy);color:#fff}
+.empty{text-align:center;padding:50px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></div>
+    <div><div class="brand-name">JB Client Portal</div><div class="brand-sub">2026 Dashboard</div></div>
+  </div>
+  <div class="topbar-right">
+    <div class="sync-pill"><div class="sync-dot" id="syncDot"></div><span class="sync-text" id="syncText">Ready</span></div>
+    <button class="btn btn-ghost btn-sm" onclick="openSupaModal()" id="supaBtn">
+      <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+      <span id="supaBtnText">Connect Cloud</span>
+    </button>
+    <button class="btn btn-ghost btn-sm" onclick="openSheetsModal()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H8v-2h4v2zm4-4H8v-2h8v2zm0-4H8V7h8v2z"/></svg>
+      Sheets
+    </button>
+    <button class="btn btn-green btn-sm" onclick="openAddModal()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      Add Client
+    </button>
+    <button class="btn btn-gold btn-sm" onclick="exportExcel()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg>
+      Excel
+    </button>
+  </div>
+</div>
+
+<!-- HERO -->
+<div id="driveBanner" style="display:none;padding:9px 20px;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:500;line-height:1.5;border-bottom:1px solid"></div>
+<div class="hero">
+  <div class="hero-top">
+    <div><h1>Client Delivery Dashboard</h1><p>Manage clients, track installations and delivery PDFs — all in one place</p></div>
+    <div style="font-size:11px;color:#5A8BAE;font-family:'DM Mono',monospace" id="lastSync">Last sync: —</div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi" style="border-bottom-color:#00C9A7"><div class="kpi-lbl">Total Clients</div><div class="kpi-val" id="kClients">0</div><div class="kpi-sub">companies</div></div>
+    <div class="kpi" style="border-bottom-color:#3D8EFF"><div class="kpi-lbl">Total Machines</div><div class="kpi-val" id="kMachines">0</div><div class="kpi-sub">units</div></div>
+    <div class="kpi" style="border-bottom-color:#2ED573"><div class="kpi-lbl">Available</div><div class="kpi-val" id="kAvail">0</div><div class="kpi-sub">active</div></div>
+    <div class="kpi" style="border-bottom-color:#FF4757"><div class="kpi-lbl">Returned</div><div class="kpi-val" id="kReturn">0</div><div class="kpi-sub">units</div></div>
+    <div class="kpi" style="border-bottom-color:#FFB700"><div class="kpi-lbl">Not Installed</div><div class="kpi-val" id="kNotInst">0</div><div class="kpi-sub">pending</div></div>
+    <div class="kpi" style="border-bottom-color:#A55EEA"><div class="kpi-lbl">Locations</div><div class="kpi-val" id="kLocs">0</div><div class="kpi-sub">cities</div></div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="search-inp" id="searchInp" type="text" placeholder="Search client, location, contact…" oninput="renderAll()">
+  </div>
+  <select class="sel" id="filterLoc" onchange="renderAll()">
+    <option value="">All Locations</option>
+    <option>Bangalore</option><option>Hyderabad</option><option>Gurgaon</option>
+    <option>Chennai</option><option>Delhi</option><option>Mumbai</option><option>Noida</option>
+  </select>
+  <select class="sel" id="filterStatus" onchange="renderAll()">
+    <option value="">All Status</option>
+    <option value="AVAILABLE">Available</option>
+    <option value="RETURN">Return</option>
+    <option value="NOT INSTALLED">Not Installed</option>
+  </select>
+  <div class="view-toggle">
+    <button class="vb active" id="vCards" onclick="setView('cards')">⊞ Cards</button>
+    <button class="vb" id="vTable" onclick="setView('table')">☰ Table</button>
+  </div>
+</div>
+
+<div class="main" id="mainContent"></div>
+
+<!-- ADD / EDIT CLIENT MODAL -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div><h2 id="addModalTitle">Add New Client</h2><p id="addModalSub">Fill in the client delivery details</p></div>
+      <button class="modal-close" onclick="closeAddModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-divider">Client Information</div>
+      <div class="form-row">
+        <div class="field"><label>Client Name *</label><input type="text" id="f_client" placeholder="e.g. Pepsico"></div>
+        <div class="field"><label>Location</label>
+          <select id="f_location">
+            <option value="">Select city</option>
+            <option>Bangalore</option><option>Hyderabad</option><option>Gurgaon</option>
+            <option>Chennai</option><option>Delhi</option><option>Mumbai</option><option>Noida</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Sub Client</label><input type="text" id="f_sub" placeholder="e.g. Tower 2, Google office"></div>
+        <div class="field"><label>Batch</label><input type="text" id="f_batch" placeholder="e.g. 1st Batch"></div>
+      </div>
+      <div class="section-divider">Contact Details</div>
+      <div class="form-row">
+        <div class="field"><label>Contact Person</label><input type="text" id="f_contact" placeholder="Full name"></div>
+        <div class="field"><label>Phone</label><input type="tel" id="f_phone" placeholder="+91 98765 43210"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Email</label><input type="email" id="f_email" placeholder="contact@company.com"></div>
+        <div class="field"><label>Designation</label><input type="text" id="f_designation" placeholder="Facility Manager"></div>
+      </div>
+      <div class="section-divider">Delivery & Machine Details</div>
+      <div class="form-row triple">
+        <div class="field"><label>Month/Year</label><input type="text" id="f_month" placeholder="Jan 2025"></div>
+        <div class="field"><label>Quantity *</label><input type="number" id="f_qty" placeholder="1" min="0"></div>
+        <div class="field"><label>Status</label>
+          <select id="f_status">
+            <option value="AVAILABLE">Available</option>
+            <option value="NOT INSTALLED">Not Installed</option>
+            <option value="RETURN">Return</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-divider">AMC & Additional Info</div>
+      <div class="form-row">
+        <div class="field"><label>AMC Start Date</label><input type="date" id="f_amc_start"></div>
+        <div class="field"><label>AMC End Date</label><input type="date" id="f_amc_end"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Installation Date</label><input type="date" id="f_install_date"></div>
+        <div class="field"><label>Machine Serial No.</label><input type="text" id="f_serial" placeholder="JB-2026-XXXX"></div>
+      </div>
+      <div class="form-row single">
+        <div class="field"><label>Notes</label><textarea id="f_notes" placeholder="Any additional notes, special instructions…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAddModal()">Cancel</button>
+      <button class="btn btn-teal" id="addModalSaveBtn" onclick="saveClient()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        Save Client
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT DETAIL MODAL -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal detail-modal">
+    <div class="modal-hdr">
+      <div><h2 id="detailTitle">Client</h2><p id="detailSub">Details</p></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn btn-blue btn-sm" id="detailEditBtn" onclick="editFromDetail()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+          Edit
+        </button>
+        <button class="modal-close" onclick="closeDetailModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal confirm-modal">
+    <div class="modal-body" style="text-align:center;padding:28px">
+      <div class="confirm-icon" style="background:#FEE2E2">🗑️</div>
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Delete Client Record?</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:4px" id="confirmMsg">This will permanently delete this record.</p>
+      <p style="font-size:11px;color:var(--muted2)">This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:12px">
+      <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-red" onclick="confirmDelete()">Delete Permanently</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEETS SETUP MODAL -->
+<div class="modal-bg" id="sheetsModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-hdr">
+      <div><h2>Google Sheets Sync</h2><p>Auto-sync client data + PDF logs to your spreadsheet</p></div>
+      <button class="modal-close" onclick="document.getElementById('sheetsModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#0F172A;border-radius:10px;padding:12px;margin-bottom:14px">
+        <div style="font-size:10px;font-weight:700;color:#7EB2D6;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:7px">Apps Script — paste in your Google Sheet</div>
+        <textarea readonly id="scriptBox" style="width:100%;height:110px;font-family:'DM Mono',monospace;font-size:9px;background:#1E293B;border:1px solid #334155;border-radius:6px;padding:8px;color:#7EC8B8;resize:none;line-height:1.5">function doPost(e){
+  var ss=SpreadsheetApp.getActiveSpreadsheet();
+  var data=JSON.parse(e.postData.contents);
+  var sh=ss.getSheetByName('Clients')||ss.insertSheet('Clients');
+  sh.clearContents();sh.appendRow(data.headers);
+  data.rows.forEach(function(r){sh.appendRow(r);});
+  sh.getRange(1,1,1,data.headers.length).setBackground('#0A1628').setFontColor('#fff').setFontWeight('bold');
+  sh.setFrozenRows(1);
+  return ContentService.createTextOutput(JSON.stringify({status:'ok',rows:data.rows.length})).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(){return ContentService.createTextOutput('JB Client Dashboard Active');}</textarea>
+        <button class="btn btn-teal btn-sm" style="margin-top:8px" onclick="navigator.clipboard.writeText(document.getElementById('scriptBox').value).then(()=>showToast('Script copied!'))">Copy Script</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);background:var(--surface2);padding:10px;border-radius:8px;margin-bottom:14px;line-height:1.8">
+        <b>Steps:</b> <a href="https://sheets.new" target="_blank" style="color:var(--teal)">sheets.new</a> → Extensions → Apps Script → paste → Save → Deploy → Web App → Execute as <b>Me</b> → Access <b>Anyone</b> → Deploy → copy URL
+      </div>
+      <div class="field"><label>Web App URL</label>
+        <input type="url" id="sheetsUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+      </div>
+      <div style="background:#E0FAF5;border:1px solid #99E6D8;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:11px;color:#065F46;line-height:1.6">
+        <b>📄 About PDF Storage:</b> PDFs you upload are saved in your <b>browser storage</b> on that device. To share PDFs across devices, after connecting Google Sheets, also set up <b>Google Drive folder</b> sharing — paste the folder link in each client's notes field so your team can access documents from anywhere.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="document.getElementById('sheetsModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-teal" onclick="saveSheetsCfg()">Connect & Sync</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="pdfInput" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="hidden" onchange="handlePdf(event)">
+<div class="toast" id="toast"><div class="t-ico t-ok" id="toastIco"><svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span id="toastMsg">Done!</span></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// INITIAL DATA (from Excel)
+// ══════════════════════════════════════════════════════
+const INITIAL = [
+  {id:1,client:"Pepsico",location:"Hyderabad",sub:"",batch:"1st Batch",month:"Jan 2023",qty:8,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:2,client:"Pepsico",location:"Hyderabad",sub:"",batch:"2nd Batch",month:"Aug 2024",qty:5,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:3,client:"Pepsico",location:"Gurgaon",sub:"",batch:"",month:"Dec 2025",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:4,client:"GAR",location:"Hyderabad",sub:"",batch:"",month:"Jan 2022",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:5,client:"Applied Materials",location:"Bangalore",sub:"",batch:"1st Batch",month:"Jul 2023",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:6,client:"Applied Materials",location:"Bangalore",sub:"",batch:"2nd Batch",month:"Jul 2023",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:7,client:"Applied Materials",location:"Bangalore",sub:"",batch:"3rd Batch",month:"Sep 2023",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:8,client:"Applied Materials",location:"Bangalore",sub:"",batch:"4th Batch",month:"Dec 2023",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:9,client:"Applied Materials",location:"Chennai",sub:"",batch:"",month:"Jun 2023",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:10,client:"Palo Alto",location:"Bangalore",sub:"",batch:"",month:"Mar 2023",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:11,client:"GRAB",location:"Bangalore",sub:"",batch:"",month:"Nov 2021",qty:0,status:"RETURN",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:12,client:"Colliers",location:"Bangalore",sub:"",batch:"",month:"Aug 2020",qty:3,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:13,client:"BIAL",location:"Bangalore",sub:"",batch:"",month:"Nov 2022",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:14,client:"BCIT",location:"Bangalore",sub:"",batch:"",month:"Jun 2024",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:15,client:"BCIT",location:"Bangalore",sub:"",batch:"",month:"Jun 2024",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:16,client:"BCIT",location:"Bangalore",sub:"",batch:"",month:"Sep 2021",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:17,client:"Tata Intellion Park",location:"Gurgaon",sub:"Tower 2",batch:"",month:"Sep 2025",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:18,client:"Tata Intellion Park",location:"Gurgaon",sub:"Tower 4",batch:"",month:"Oct 2025",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:19,client:"Tata Intellion Park",location:"Gurgaon",sub:"",batch:"",month:"Oct 2021",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:20,client:"Tata Intellion Park",location:"Chennai",sub:"",batch:"",month:"Mar 2022",qty:0,status:"RETURN",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:21,client:"Tata Intellion Edge",location:"Gurgaon",sub:"",batch:"",month:"Oct 2021",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:22,client:"Simpliwork",location:"Gurgaon",sub:"Google",batch:"",month:"Oct 2023",qty:3,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:23,client:"Simpliwork",location:"",sub:"Cowi",batch:"",month:"Oct 2023",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:24,client:"Simpliwork",location:"",sub:"Kia",batch:"",month:"Oct 2023",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:25,client:"Simpliwork",location:"",sub:"Sterlite",batch:"",month:"Oct 2023",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:26,client:"Simpliwork",location:"",sub:"DLF Plaza",batch:"",month:"Oct 2023",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:27,client:"Simpliwork",location:"",sub:"RMZ Building",batch:"",month:"",qty:2,status:"NOT INSTALLED",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:28,client:"Simpliwork",location:"",sub:"Renew",batch:"",month:"Oct 2023",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:29,client:"Simpliwork",location:"Noida",sub:"Infosys",batch:"",month:"Nov 2023",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:30,client:"Simpliwork",location:"Noida",sub:"Skymark",batch:"",month:"Aug 2025",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:31,client:"Simpliwork",location:"Noida",sub:"Addverb",batch:"",month:"Dec 2023",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:32,client:"GSK",location:"Bangalore",sub:"",batch:"",month:"Jul 2023",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:33,client:"Shell",location:"Bangalore",sub:"",batch:"",month:"Dec 2022",qty:4,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:34,client:"Shell",location:"Bangalore",sub:"",batch:"",month:"Nov 2022",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:35,client:"Shell",location:"Bangalore",sub:"Xenon",batch:"",month:"Aug 2024",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:36,client:"Shell",location:"Chennai",sub:"",batch:"1st Batch",month:"Dec 2022",qty:15,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:37,client:"Shell",location:"Chennai",sub:"",batch:"2nd Batch",month:"Jan 2023",qty:15,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:38,client:"Sattva",location:"Hyderabad",sub:"",batch:"",month:"Jan 2025",qty:10,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:39,client:"Tarc",location:"Delhi",sub:"",batch:"",month:"Jan 2025",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:40,client:"Tarc",location:"Gurgaon",sub:"",batch:"",month:"Jan 2025",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:41,client:"Cisco",location:"Delhi",sub:"",batch:"",month:"Jan 2025",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:42,client:"Cisco",location:"Gurgaon",sub:"",batch:"",month:"Jan 2025",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:43,client:"Wells Fargo",location:"Hyderabad",sub:"",batch:"",month:"Feb 2025",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:44,client:"Wells Fargo",location:"Bangalore",sub:"",batch:"",month:"Feb 2025",qty:2,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:45,client:"Wells Fargo",location:"Chennai",sub:"",batch:"",month:"Feb 2025",qty:1,status:"AVAILABLE",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:46,client:"One BKC",location:"Mumbai",sub:"BKC Main Lobby",batch:"",month:"Nov 2020",qty:0,status:"RETURN",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:47,client:"One BKC",location:"Mumbai",sub:"One International",batch:"",month:"Nov 2020",qty:0,status:"RETURN",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+  {id:48,client:"One BKC",location:"Mumbai",sub:"BCK Reception",batch:"",month:"Nov 2020",qty:0,status:"RETURN",contact:"",phone:"",email:"",designation:"",amc_start:"",amc_end:"",install_date:"",serial:"",notes:""},
+];
+
+const COLORS=["#3D8EFF","#00C9A7","#FF6B35","#A55EEA","#FFB700","#FF4757","#2ED573","#1E90FF","#FF6B9D","#00BFFF","#F97316","#06B6D4"];
+const LOC_CLR={Bangalore:["#EFF6FF","#1D4ED8"],Hyderabad:["#FDF4FF","#7E22CE"],Gurgaon:["#FFF7ED","#C2410C"],Chennai:["#F0FDF4","#15803D"],Delhi:["#FFF1F2","#BE123C"],Mumbai:["#F0F9FF","#0369A1"],Noida:["#FFFBEB","#B45309"]};
+const ST_CLR={AVAILABLE:["#DCFCE7","#166534"],"NOT INSTALLED":["#FEF3C7","#92400E"],RETURN:["#FEE2E2","#991B1B"]};
+
+// ── STATE ──
+let DATA=[], pdfs={}, sheetsCfg=null, currentView='cards';
+let editingId=null, deleteId=null, pdfTargetId=null, nextId=49;
+let supaCfg=null;
+let autoSyncTimer=null;
+
+function load(){
+  try{const d=localStorage.getItem('jb-clients-v3');if(d){const p=JSON.parse(d);DATA=p.data;nextId=p.nextId||49;}else{DATA=JSON.parse(JSON.stringify(INITIAL));}}catch(e){DATA=JSON.parse(JSON.stringify(INITIAL));}
+  try{const p=localStorage.getItem('jb-pdfs-v3');if(p)pdfs=JSON.parse(p);}catch(e){pdfs={};}
+  try{const s=localStorage.getItem('jb-sheets-v2');if(s)sheetsCfg=JSON.parse(s);}catch(e){}
+  try{const sc=localStorage.getItem('jb-supa-cl');if(sc)supaCfg=JSON.parse(sc);}catch(e){}
+}
+function persist(){
+  localStorage.setItem('jb-clients-v3',JSON.stringify({data:DATA,nextId}));
+  localStorage.setItem('jb-pdfs-v3',JSON.stringify(pdfs));
+}
+function avatarColor(n){let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))%COLORS.length;return COLORS[h];}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();}
+
+// ── KPIs ──
+function updateKPIs(){
+  const uClients=new Set(DATA.map(r=>r.client)).size;
+  const uLocs=new Set(DATA.map(r=>r.location).filter(Boolean)).size;
+  const tot=DATA.reduce((a,r)=>a+r.qty,0);
+  const avail=DATA.filter(r=>r.status==='AVAILABLE').reduce((a,r)=>a+r.qty,0);
+  const ret=DATA.filter(r=>r.status==='RETURN').length;
+  const notInst=DATA.filter(r=>r.status==='NOT INSTALLED').reduce((a,r)=>a+r.qty,0);
+  document.getElementById('kClients').textContent=uClients;
+  document.getElementById('kMachines').textContent=tot;
+  document.getElementById('kAvail').textContent=avail;
+  document.getElementById('kReturn').textContent=ret;
+  document.getElementById('kNotInst').textContent=notInst;
+  document.getElementById('kLocs').textContent=uLocs;
+}
+
+// ── RENDER ──
+function renderAll(){
+  const q=(document.getElementById('searchInp').value||'').toLowerCase();
+  const fl=document.getElementById('filterLoc').value;
+  const fs=document.getElementById('filterStatus').value;
+  let filtered=DATA.filter(r=>{
+    if(q&&!r.client.toLowerCase().includes(q)&&!(r.location||'').toLowerCase().includes(q)&&!(r.sub||'').toLowerCase().includes(q)&&!(r.contact||'').toLowerCase().includes(q)) return false;
+    if(fl&&r.location!==fl) return false;
+    if(fs&&r.status!==fs) return false;
+    return true;
+  });
+  const mc=document.getElementById('mainContent');
+  if(!filtered.length){mc.innerHTML='<div class="empty"><p style="font-size:14px">No clients match your filters</p></div>';return;}
+  if(currentView==='cards') renderCards(filtered,mc);
+  else renderTable(filtered,mc);
+}
+
+function renderCards(rows,mc){
+  // Group by client
+  const map={};
+  rows.forEach(r=>{
+    if(!map[r.client]) map[r.client]={rows:[],qty:0,locs:new Set(),statuses:new Set(),contact:r.contact,phone:r.phone,email:r.email};
+    map[r.client].rows.push(r);
+    map[r.client].qty+=r.qty;
+    if(r.location) map[r.client].locs.add(r.location);
+    map[r.client].statuses.add(r.status);
+    if(!map[r.client].contact&&r.contact) map[r.client].contact=r.contact;
+  });
+  let html='<div class="cards-grid">';
+  Object.entries(map).forEach(([cname,cd])=>{
+    const col=avatarColor(cname);
+    const locs=[...cd.locs].join(', ')||'—';
+    const avail=cd.rows.filter(r=>r.status==='AVAILABLE').reduce((a,r)=>a+r.qty,0);
+    const pdfCount=Object.keys(pdfs).filter(k=>k.startsWith('id_')&&DATA.find(r=>r.id===parseInt(k.split('_')[1])&&r.client===cname)).reduce((a,k)=>a+(pdfs[k]||[]).length,0);
+    html+=`<div class="client-card">
+      <div class="card-hdr">
+        <div class="avatar" style="background:${col}">${initials(cname)}</div>
+        <div class="card-title" style="flex:1">
+          <h3>${cname}</h3>
+          <span>📍 ${locs}</span>
+          ${cd.contact?`<div style="font-size:10px;color:var(--muted);margin-top:2px">👤 ${cd.contact}${cd.phone?' · 📞 '+cd.phone:''}</div>`:''}
+        </div>
+        <div class="card-qty" style="color:${col}">${cd.qty}</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-box"><div class="meta-lbl">Machines</div><div class="meta-val">${cd.qty}</div></div>
+        <div class="meta-box"><div class="meta-lbl">Available</div><div class="meta-val" style="color:#166534">${avail}</div></div>
+        <div class="meta-box"><div class="meta-lbl">Deliveries</div><div class="meta-val">${cd.rows.length}</div></div>
+        <div class="meta-box"><div class="meta-lbl">PDFs</div><div class="meta-val" style="color:${pdfCount>0?'var(--teal)':'var(--muted2)'}">${pdfCount}</div></div>
+      </div>
+      <div class="card-footer">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;flex:1">
+          ${avail>0?'<span class="tag t-avail">✓ Active</span>':''}
+          ${cd.statuses.has('RETURN')?'<span class="tag t-return">↩ Return</span>':''}
+          ${cd.statuses.has('NOT INSTALLED')?'<span class="tag t-notinst">⏳ Pending</span>':''}
+        </div>
+        <div class="card-actions" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+          <button class="btn btn-sm" style="background:#EFF6FF;color:#1D4ED8;border:1.5px solid #BFDBFE;padding:5px 10px" onclick="openDetail('${cname.replace(/'/g,"\\'")}')">👁 View</button>
+          <button class="btn btn-sm" style="background:#00C9A7;color:#fff;padding:5px 10px" onclick="openAddForClient('${cname.replace(/'/g,"\\'")}')">＋ Add</button>
+          <button class="btn btn-sm" style="background:#FFF7ED;color:#C2410C;border:1.5px solid #FED7AA;padding:5px 10px" onclick="editFirstRecord('${cname.replace(/'/g,"\\'")}')">✏️ Edit</button>
+          <button class="btn btn-sm" style="background:#FFF1F2;color:#BE123C;border:1.5px solid #FECDD3;padding:5px 10px" onclick="askDeleteClient('${cname.replace(/'/g,"\\'")}')">🗑️ Delete</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+  mc.innerHTML=html;
+}
+
+function renderTable(rows,mc){
+  let html=`<div class="tbl-wrap"><table><thead><tr>
+    <th>#</th><th>Client</th><th>Location</th><th>Sub Client</th>
+    <th class="c">Batch</th><th class="c">Month</th><th class="c">QTY</th>
+    <th class="c">Status</th><th>Contact</th><th class="c">AMC End</th><th class="c">PDFs</th><th class="c">Actions</th>
+  </tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    const lc=LOC_CLR[r.location]||["#F1F5F9","#64748B"];
+    const sc=ST_CLR[r.status]||["#F1F5F9","#64748B"];
+    const stLabel=r.status==='NOT INSTALLED'?'Not Installed':r.status.charAt(0)+r.status.slice(1).toLowerCase();
+    const rpdfs=(pdfs['id_'+r.id]||[]).length;
+    const amcAlert=r.amc_end&&new Date(r.amc_end)<new Date()?'color:#FF4757;font-weight:600':'color:var(--muted)';
+    html+=`<tr>
+      <td style="color:var(--muted2);font-size:11px">${i+1}</td>
+      <td style="font-weight:700">${r.client}</td>
+      <td>${r.location?`<span class="loc-badge" style="background:${lc[0]};color:${lc[1]}">${r.location}</span>`:'—'}</td>
+      <td style="color:var(--muted);font-size:12px">${r.sub||'—'}</td>
+      <td class="c" style="font-size:11px;color:var(--muted)">${r.batch||'—'}</td>
+      <td class="c" style="font-family:'DM Mono',monospace;font-size:11px">${r.month||'—'}</td>
+      <td class="c" style="font-weight:700;font-family:'DM Mono',monospace">${r.qty}</td>
+      <td class="c"><span class="st-badge" style="background:${sc[0]};color:${sc[1]}">${stLabel}</span></td>
+      <td style="font-size:11px">${r.contact||'—'}${r.phone?'<div style="font-size:10px;color:var(--muted)">'+r.phone+'</div>':''}</td>
+      <td class="c" style="font-size:11px;${amcAlert}">${r.amc_end||'—'}</td>
+      <td class="c">
+        <button class="btn btn-sm" style="background:${rpdfs>0?'#E0FAF5':'var(--surface2)'};color:${rpdfs>0?'var(--teal)':'var(--muted)'};border:1px solid var(--border)" onclick="openPdfPanel(${r.id})">
+          📄 ${rpdfs}
+        </button>
+      </td>
+      <td class="c">
+        <div class="act-btns">
+          <button class="btn btn-sm btn-blue" onclick="openEditModal(${r.id})" title="Edit">✏️</button>
+          <button class="btn btn-sm btn-red" onclick="askDelete(${r.id},'${r.client.replace(/'/g,"\\'")} — ${r.location||''}')" title="Delete">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  });
+  html+='</tbody></table></div>';
+  mc.innerHTML=html;
+}
+
+function setView(v){
+  currentView=v;
+  document.getElementById('vCards').classList.toggle('active',v==='cards');
+  document.getElementById('vTable').classList.toggle('active',v==='table');
+  renderAll();
+}
+
+// ── ADD / EDIT ──
+function openAddModal(){
+  editingId=null;
+  document.getElementById('addModalTitle').textContent='Add New Client Record';
+  document.getElementById('addModalSub').textContent='Fill in the client delivery details';
+  document.getElementById('addModalSaveBtn').textContent='Save Client';
+  clearForm();
+  document.getElementById('addModal').classList.add('open');
+}
+
+function openAddForClient(cname){
+  openAddModal();
+  document.getElementById('f_client').value=cname;
+  // Pre-fill contact from existing record
+  const existing=DATA.find(r=>r.client===cname&&r.contact);
+  if(existing){
+    document.getElementById('f_contact').value=existing.contact||'';
+    document.getElementById('f_phone').value=existing.phone||'';
+    document.getElementById('f_email').value=existing.email||'';
+    document.getElementById('f_designation').value=existing.designation||'';
+  }
+}
+
+function openEditModal(id){
+  const r=DATA.find(d=>d.id===id);if(!r)return;
+  editingId=id;
+  document.getElementById('addModalTitle').textContent='Edit Client Record';
+  document.getElementById('addModalSub').textContent=r.client+' — '+r.location;
+  document.getElementById('addModalSaveBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Update Record';
+  document.getElementById('f_client').value=r.client;
+  document.getElementById('f_location').value=r.location;
+  document.getElementById('f_sub').value=r.sub||'';
+  document.getElementById('f_batch').value=r.batch||'';
+  document.getElementById('f_contact').value=r.contact||'';
+  document.getElementById('f_phone').value=r.phone||'';
+  document.getElementById('f_email').value=r.email||'';
+  document.getElementById('f_designation').value=r.designation||'';
+  document.getElementById('f_month').value=r.month||'';
+  document.getElementById('f_qty').value=r.qty;
+  document.getElementById('f_status').value=r.status;
+  document.getElementById('f_amc_start').value=r.amc_start||'';
+  document.getElementById('f_amc_end').value=r.amc_end||'';
+  document.getElementById('f_install_date').value=r.install_date||'';
+  document.getElementById('f_serial').value=r.serial||'';
+  document.getElementById('f_notes').value=r.notes||'';
+  document.getElementById('addModal').classList.add('open');
+}
+
+function clearForm(){
+  ['f_client','f_location','f_sub','f_batch','f_contact','f_phone','f_email','f_designation',
+   'f_month','f_qty','f_status','f_amc_start','f_amc_end','f_install_date','f_serial','f_notes']
+  .forEach(id=>{const el=document.getElementById(id);if(el)el.value=el.tagName==='SELECT'?(id==='f_status'?'AVAILABLE':''):''});
+}
+
+function saveClient(){
+  const client=document.getElementById('f_client').value.trim();
+  if(!client){showToast('Client name is required','err');return;}
+  const record={
+    id:editingId||nextId++,
+    client,
+    location:document.getElementById('f_location').value,
+    sub:document.getElementById('f_sub').value.trim(),
+    batch:document.getElementById('f_batch').value.trim(),
+    contact:document.getElementById('f_contact').value.trim(),
+    phone:document.getElementById('f_phone').value.trim(),
+    email:document.getElementById('f_email').value.trim(),
+    designation:document.getElementById('f_designation').value.trim(),
+    month:document.getElementById('f_month').value.trim(),
+    qty:parseInt(document.getElementById('f_qty').value)||0,
+    status:document.getElementById('f_status').value,
+    amc_start:document.getElementById('f_amc_start').value,
+    amc_end:document.getElementById('f_amc_end').value,
+    install_date:document.getElementById('f_install_date').value,
+    serial:document.getElementById('f_serial').value.trim(),
+    notes:document.getElementById('f_notes').value.trim(),
+  };
+  if(editingId){
+    const idx=DATA.findIndex(d=>d.id===editingId);
+    if(idx>=0) DATA[idx]=record;
+    showToast('Record updated!','ok');
+  } else {
+    DATA.push(record);
+    showToast('Client added!','ok');
+  }
+  persist();
+  updateKPIs();
+  renderAll();
+  closeAddModal();
+  scheduleSync();
+}
+
+function closeAddModal(){document.getElementById('addModal').classList.remove('open');editingId=null;}
+
+// ── DELETE ──
+function editFirstRecord(cname){
+  // Find the first record for this client and open edit
+  const r=DATA.find(d=>d.client===cname);
+  if(r) openEditModal(r.id);
+}
+
+function askDeleteClient(cname){
+  // Ask to delete ALL records for this client
+  const rows=DATA.filter(d=>d.client===cname);
+  deleteId='client_'+cname;
+  document.getElementById('confirmMsg').textContent=
+    'Delete ALL ' + rows.length + ' record(s) for "' + cname + '"? This cannot be undone.';
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function askDelete(id,label){
+  deleteId=id;
+  document.getElementById('confirmMsg').textContent='Delete "'+label+'"?';
+  document.getElementById('confirmModal').classList.add('open');
+}
+function closeConfirm(){document.getElementById('confirmModal').classList.remove('open');deleteId=null;}
+function confirmDelete(){
+  if(!deleteId) return;
+  if(typeof deleteId==='string' && deleteId.startsWith('client_')){
+    // Delete all records for a client
+    const cname=deleteId.replace('client_','');
+    const ids=DATA.filter(d=>d.client===cname).map(d=>d.id);
+    DATA=DATA.filter(d=>d.client!==cname);
+    ids.forEach(id=>{ delete pdfs['id_'+id]; });
+    showToast('All records for "'+cname+'" deleted','info');
+  } else {
+    DATA=DATA.filter(d=>d.id!==deleteId);
+    delete pdfs['id_'+deleteId];
+    showToast('Record deleted','info');
+  }
+  persist();
+  updateKPIs();
+  renderAll();
+  closeConfirm();
+  scheduleSync();
+}
+
+// ── DETAIL VIEW ──
+function openDetail(cname){
+  const rows=DATA.filter(r=>r.client===cname);
+  const col=avatarColor(cname);
+  const locs=[...new Set(rows.map(r=>r.location).filter(Boolean))].join(', ');
+  const tot=rows.reduce((a,r)=>a+r.qty,0);
+  const avail=rows.filter(r=>r.status==='AVAILABLE').reduce((a,r)=>a+r.qty,0);
+  const contact=rows.find(r=>r.contact);
+
+  document.getElementById('detailTitle').innerHTML=`<span style="display:inline-flex;align-items:center;gap:8px"><span style="background:${col};width:28px;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">${initials(cname)}</span>${cname}</span>`;
+  document.getElementById('detailSub').textContent='📍 '+locs;
+  document.getElementById('detailEditBtn').onclick=()=>{closeDetailModal();openEditModal(rows[0].id);};
+
+  let body=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px">
+    <div style="background:var(--surface2);border-radius:9px;padding:12px;text-align:center;border:1px solid var(--border)"><div style="font-size:20px;font-weight:700;color:var(--navy)">${tot}</div><div style="font-size:11px;color:var(--muted)">Total Machines</div></div>
+    <div style="background:#F0FDF4;border-radius:9px;padding:12px;text-align:center;border:1px solid #BBF7D0"><div style="font-size:20px;font-weight:700;color:#166534">${avail}</div><div style="font-size:11px;color:#166534">Available</div></div>
+    <div style="background:var(--surface2);border-radius:9px;padding:12px;text-align:center;border:1px solid var(--border)"><div style="font-size:20px;font-weight:700;color:var(--navy)">${rows.length}</div><div style="font-size:11px;color:var(--muted)">Records</div></div>
+  </div>`;
+
+  // Contact info
+  if(contact&&contact.contact){
+    body+=`<div class="section-divider">Contact Information</div>
+    <div style="background:var(--surface2);border-radius:9px;padding:12px;margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+      <div><span style="color:var(--muted2)">Name:</span> <b>${contact.contact}</b></div>
+      <div><span style="color:var(--muted2)">Phone:</span> <b>${contact.phone||'—'}</b></div>
+      <div><span style="color:var(--muted2)">Email:</span> <b>${contact.email||'—'}</b></div>
+      <div><span style="color:var(--muted2)">Role:</span> <b>${contact.designation||'—'}</b></div>
+    </div>`;
+  }
+
+  body+=`<div class="section-divider">Delivery Records</div>`;
+  rows.forEach(r=>{
+    const sc=ST_CLR[r.status]||["#F1F5F9","#64748B"];
+    const rpdfs=pdfs['id_'+r.id]||[];
+    const amcExpired=r.amc_end&&new Date(r.amc_end)<new Date();
+    body+=`<div class="delivery-item">
+      <div class="di-icon" style="background:${avatarColor(cname)}22">📦</div>
+      <div class="di-info">
+        <strong>${r.location||'—'} ${r.sub?'· '+r.sub:''} ${r.batch?'· '+r.batch:''}</strong>
+        <span>QTY: <b>${r.qty}</b> · ${r.month||'No date'} · <span class="st-badge" style="background:${sc[0]};color:${sc[1]};font-size:10px;padding:2px 7px">${r.status}</span></span>
+        ${r.serial?`<div style="font-size:10px;color:var(--muted);margin-top:2px">Serial: ${r.serial}</div>`:''}
+        ${r.amc_end?`<div style="font-size:10px;${amcExpired?'color:#FF4757;font-weight:600':'color:var(--muted)'}">AMC: ${r.amc_start||'?'} → ${r.amc_end} ${amcExpired?'⚠️ EXPIRED':''}</div>`:''}
+        ${r.notes?`<div style="font-size:10px;color:var(--muted);margin-top:2px;font-style:italic">${r.notes}</div>`:''}
+      </div>
+      <div class="di-actions">
+        <button class="btn btn-sm" style="background:#E0FAF5;color:var(--teal);border:none" onclick="openPdfPanel(${r.id})">
+          📄 ${rpdfs.length} PDF${rpdfs.length!==1?'s':''}
+        </button>
+        <button class="btn btn-sm btn-blue" onclick="closeDetailModal();openEditModal(${r.id})">✏️</button>
+        <button class="btn btn-sm btn-red" onclick="closeDetailModal();askDelete(${r.id},'${r.client.replace(/'/g,"\\'")} — ${r.location||''}')">🗑️</button>
+      </div>
+    </div>`;
+  });
+
+  // PDF upload section for whole client
+  body+=`<div class="section-divider">Upload Client Documents</div>
+  <div class="pdf-storage-note" id="pdfStorageNote1" style="background:${supaCfg?'#E8F5E9':'#EFF6FF'};border-color:${supaCfg?'#A5D6A7':'#BFDBFE'};color:${supaCfg?'#1B5E20':'#1D4ED8'}">
+    ${supaCfg?'☁️ <b>Supabase Cloud Storage</b> — PDFs shared with everyone. Upload once, visible to all.':'💾 <b>Browser storage only</b> — <span style="cursor:pointer;text-decoration:underline;font-weight:700" onclick="openSupaModal()">Connect Supabase</span> to share PDFs with your whole team.'}
+  </div>
+  <div class="pdf-zone" onclick="document.getElementById('pdfInput').click();pdfTargetId='client_${cname.replace(/\s/g,'_')}'" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropPdf(event,'client_${cname.replace(/\s/g,'_')}')">
+    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <p>Click or drag PDF here</p><small>Contracts · AMC docs · Delivery challans</small>
+  </div>
+  ${(pdfs['client_'+cname.replace(/\s/g,'_')]||[]).map((p,pi)=>`
+    <div class="pdf-item">
+      <span style="font-size:20px">📄</span>
+      <div class="pdf-item-info"><div class="name">${p.name}</div><div class="meta">${p.uploadedAt}</div></div>
+      <button class="btn btn-sm btn-teal" onclick="viewPdf('client_${cname.replace(/\s/g,'_')}',${pi})">View</button>
+      <button class="btn btn-sm btn-red" onclick="delPdf('client_${cname.replace(/\s/g,'_')}',${pi});openDetail('${cname.replace(/'/g,"\\'")}')">✕</button>
+    </div>
+  `).join('')}`;
+
+  document.getElementById('detailBody').innerHTML=body;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeDetailModal(){document.getElementById('detailModal').classList.remove('open');}
+function editFromDetail(){closeDetailModal();}
+
+// ── PDF ──
+function openPdfPanel(id){
+  pdfTargetId='id_'+id;
+  const r=DATA.find(d=>d.id===id);
+  if(!r) return;
+  const rpdfs=pdfs[pdfTargetId]||[];
+  const sc=ST_CLR[r.status]||["#F1F5F9","#64748B"];
+  let html=`<div style="margin-bottom:14px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:4px">${r.client} — ${r.location||'—'} ${r.sub?'('+r.sub+')':''}</div>
+    <div style="font-size:11px;color:var(--muted)">QTY: ${r.qty} · ${r.month||'—'} · <span class="st-badge" style="background:${sc[0]};color:${sc[1]};font-size:10px;padding:2px 7px">${r.status}</span></div>
+  </div>
+  <div class="pdf-storage-note" style="${supaCfg?'background:#E8F5E9;border-color:#A5D6A7;color:#1B5E20':'background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8'}">${supaCfg?'☁️ <b>Cloud Storage Active</b> — PDFs visible to everyone on the team.':'💾 Browser only — <span style="cursor:pointer;text-decoration:underline;font-weight:700" onclick="openSupaModal()">Connect Supabase</span> to share PDFs.'}</div>
+  <div class="pdf-zone" onclick="document.getElementById('pdfInput').click();pdfTargetId='id_${id}'" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropPdf(event,'id_${id}')">
+    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <p>Click or drag PDF</p><small>Max 10MB per file</small>
+  </div>
+  ${rpdfs.map((p,pi)=>`
+    <div class="pdf-item">
+      <span style="font-size:20px">📄</span>
+      <div class="pdf-item-info"><div class="name">${p.name}</div><div class="meta">${p.uploadedAt}</div></div>
+      <button class="btn btn-sm btn-teal" onclick="viewPdf('id_${id}',${pi})">View</button>
+      <button class="btn btn-sm btn-red" onclick="delPdf('id_${id}',${pi});openPdfPanel(${id})">✕</button>
+    </div>
+  `).join('')}`;
+  document.getElementById('detailBody').innerHTML=html;
+  document.getElementById('detailTitle').textContent='Delivery PDFs';
+  document.getElementById('detailSub').textContent=r.client+' · '+r.location;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function fmtSize(bytes){
+  if(bytes<1024)return bytes+'B';
+  if(bytes<1048576)return Math.round(bytes/1024)+'KB';
+  return (bytes/1048576).toFixed(1)+'MB';
+}
+
+function handlePdf(e){
+  const file=e.target.files[0];
+  if(!file||!pdfTargetId)return;
+  if(file.size>50*1024*1024){showToast('Max file size is 50MB','err');return;}
+  const key=pdfTargetId;
+  // Get client name + sub for folder naming
+  let cname='Unknown', sub='';
+  if(key.startsWith('id_')){
+    const id=parseInt(key.replace('id_',''));
+    const rec=DATA.find(d=>d.id===id);
+    if(rec){cname=rec.client;sub=rec.sub||'';}
+  } else {
+    cname=key.replace('client_','').replace(/_/g,' ');
+  }
+  if(supaCfg&&supaCfg.url&&supaCfg.key){
+    uploadToSupa(file,key,cname,sub);
+  } else {
+    // Local fallback
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      if(!pdfs[key])pdfs[key]=[];
+      pdfs[key].push({
+        name:file.name, dataUrl:ev.target.result,
+        uploadedAt:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
+        storedIn:'local', size:fmtSize(file.size), client:cname, sub
+      });
+      persist();
+      refreshPdfPanel(key,cname);
+      showToast('Saved in browser only. Connect Supabase to share with team.','info');
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function dropPdf(e,key){
+  e.preventDefault();e.currentTarget.classList.remove('over');
+  const file=e.dataTransfer.files[0];
+  if(file){
+    pdfTargetId=key;
+    const inp=document.getElementById('pdfInput');
+    const dt=new DataTransfer();dt.items.add(file);inp.files=dt.files;
+    handlePdf({target:inp});
+  }
+}
+
+// ── SUPABASE STORAGE UPLOAD ──────────────────────────────────────
+async function uploadToSupa(file,key,cname,sub){
+  showToast('Uploading...','info');
+  const folder=cname.replace(/[^a-zA-Z0-9\-_. ]/g,'_')
+    +(sub?'/'+sub.replace(/[^a-zA-Z0-9\-_. ]/g,'_'):'');
+  const fname=folder+'/'+Date.now()+'_'+file.name.replace(/\s/g,'_');
+  const url=supaCfg.url+'/storage/v1/object/jb-client-pdfs/'+fname;
+
+  try{
+    const res=await fetch(url,{
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+supaCfg.key,
+        'apikey':supaCfg.key,
+        'Content-Type':file.type||'application/octet-stream',
+        'x-upsert':'true'
+      },
+      body:file
+    });
+
+    if(!res.ok){
+      const txt=await res.text().catch(()=>'');
+      let msg='';
+      try{msg=JSON.parse(txt).message||'';}catch(e){msg=txt.substring(0,100);}
+
+      if(res.status===400&&msg.toLowerCase().includes('bucket')){
+        showToast('❌ Bucket not found. Run the SQL in Supabase first — click "Connect Cloud" → Copy SQL → Run it.','err');
+        return;
+      }
+      if(res.status===401||res.status===403){
+        showToast('❌ Invalid API key or permission denied. Go to Supabase → Settings → API → copy anon public key.','err');
+        return;
+      }
+      if(res.status===404){
+        showToast('❌ Bucket not found. Click "Connect Cloud" button → Copy SQL → Run in Supabase SQL Editor.','err');
+        return;
+      }
+      showToast('❌ Upload failed (HTTP '+res.status+'): '+msg,'err');
+      return;
+    }
+
+    const publicUrl=supaCfg.url+'/storage/v1/object/public/jb-client-pdfs/'+fname;
+    if(!pdfs[key])pdfs[key]=[];
+    pdfs[key].push({
+      name:file.name, url:publicUrl,
+      folder:cname+(sub?' / '+sub:''),
+      uploadedAt:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
+      storedIn:'supa', size:fmtSize(file.size), client:cname, sub
+    });
+    persist();
+    refreshPdfPanel(key,cname);
+    showToast('✅ Uploaded! Visible to everyone with the link.','ok');
+    updateSupaBanner();
+
+  }catch(er){
+    // "Failed to fetch" = network/CORS error = bucket doesn't exist yet
+    if(er.message.includes('fetch')||er.message.includes('network')||er.name==='TypeError'){
+      showToast('❌ Failed to fetch — bucket not set up yet. Click "Connect Cloud" → Copy SQL → Run it in Supabase SQL Editor first.','err');
+    } else {
+      showToast('❌ '+er.message,'err');
+    }
+    console.error('Supabase upload error:',er);
+  }
+}
+
+async function createBucket(){
+  try{
+    const res=await fetch(supaCfg.url+'/storage/v1/bucket',{
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+supaCfg.key,
+        'apikey':supaCfg.key,
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({id:'jb-client-pdfs',name:'jb-client-pdfs',public:true})
+    });
+    return res.ok||res.status===409; // 409 = already exists
+  }catch(e){return false;}
+}
+
+async function deleteFromSupa(url){
+  if(!supaCfg||!url)return;
+  try{
+    // Extract path from public URL
+    const path=url.split('/jb-client-pdfs/')[1];
+    if(!path)return;
+    await fetch(supaCfg.url+'/storage/v1/object/jb-client-pdfs/'+path,{
+      method:'DELETE',
+      headers:{'Authorization':'Bearer '+supaCfg.key,'apikey':supaCfg.key}
+    });
+  }catch(e){console.warn('Supabase delete failed:',e);}
+}
+
+function viewPdf(key,idx){
+  const p=(pdfs[key]||[])[idx];
+  if(!p)return;
+  if(p.url)window.open(p.url,'_blank');
+  else if(p.dataUrl){
+    const w=window.open('','_blank');
+    if(w)w.document.write('<html><body style="margin:0"><embed src="'+p.dataUrl+'" width="100%" height="100%" type="application/pdf"></body></html>');
+  }
+}
+
+function delPdf(key,idx){
+  if(!confirm('Delete this PDF?'))return;
+  const p=(pdfs[key]||[])[idx];
+  if(p&&p.url&&p.storedIn==='supa')deleteFromSupa(p.url);
+  pdfs[key].splice(idx,1);
+  if(!pdfs[key].length)delete pdfs[key];
+  persist();
+  showToast('PDF deleted','info');
+  renderAll();
+  // Refresh open panels
+  const id=parseInt(key.replace('id_',''));
+  if(!isNaN(id))openPdfPanel(id);
+  else{const cn=key.replace('client_','').replace(/_/g,' ');openDetail(cn);}
+}
+
+function refreshPdfPanel(key,cname){
+  renderAll();
+  const id=parseInt(key.replace('id_',''));
+  if(!isNaN(id))openPdfPanel(id);
+  else openDetail(cname);
+}
+
+// ── SUPABASE CONFIG MODAL ─────────────────────────────────────────
+function openSupaModal(){
+  const connected=supaCfg&&supaCfg.key;
+  const old=document.getElementById('supaModal');
+  if(old)old.remove();
+
+  const sqlCode=`-- Run ALL of this in Supabase SQL Editor:
+
+-- Step 1: Create public bucket
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('jb-client-pdfs', 'jb-client-pdfs', true, 52428800, null)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+-- Step 2: Allow anyone to upload
+CREATE POLICY "Allow public uploads"
+ON storage.objects FOR INSERT
+TO public, anon, authenticated
+WITH CHECK (bucket_id = 'jb-client-pdfs');
+
+-- Step 3: Allow anyone to view
+CREATE POLICY "Allow public read"
+ON storage.objects FOR SELECT
+TO public, anon, authenticated
+USING (bucket_id = 'jb-client-pdfs');
+
+-- Step 4: Allow anyone to delete
+CREATE POLICY "Allow public delete"
+ON storage.objects FOR DELETE
+TO public, anon, authenticated
+USING (bucket_id = 'jb-client-pdfs');`;
+
+  let html=`<div class="modal-bg open" id="supaModal" onclick="if(event.target===this)this.remove()">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-top" style="background:var(--navy);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-radius:0">
+      <div>
+        <div style="color:#fff;font-size:16px;font-weight:700">☁️ Supabase PDF Storage</div>
+        <div style="color:#7EB2D6;font-size:11px;margin-top:2px">One shared cloud — everyone sees all PDFs, no login needed</div>
+      </div>
+      <button onclick="document.getElementById('supaModal').remove()" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;color:#fff;cursor:pointer;font-size:16px">✕</button>
+    </div>
+    <div style="padding:18px 22px">`;
+
+  if(connected){
+    html+=`<div style="background:#E8F5E9;border:1px solid #A5D6A7;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#1B5E20">
+      <div style="font-weight:700;margin-bottom:3px">✅ Connected to Supabase Mumbai</div>
+      <div style="font-size:11px">Project: scvfkzpsngumsieyvxth.supabase.co<br>
+      PDFs stored in: <code style="background:#fff;padding:1px 6px;border-radius:4px">jb-client-pdfs</code> bucket<br>
+      Folder structure: <code style="background:#fff;padding:1px 6px;border-radius:4px">Client Name / Sub Client / file.pdf</code></div>
+    </div>
+    <div style="background:#F0F9FF;border:1px solid #BAE6FD;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#0C4A6E;line-height:1.8">
+      <b>📁 How PDFs are organized in Supabase Storage:</b><br>
+      📂 jb-client-pdfs/<br>
+      &nbsp;&nbsp;📁 Pepsico/<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;📄 delivery_challan.pdf<br>
+      &nbsp;&nbsp;📁 Shell/<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;📁 Xenon/ (sub-client)<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 amc_doc.pdf<br>
+      &nbsp;&nbsp;📁 Simpliwork/<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;📁 Google/ (sub-client)<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 report.pdf<br>
+      <br>
+      <b>Anyone with the app link can view all PDFs — no login needed.</b>
+    </div>`;
+  } else {
+    html+=`<div style="background:#E8F5E9;border:1px solid #A5D6A7;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#1B5E20;line-height:1.6">
+      <b>✅ Why Supabase?</b><br>
+      • Free 1GB storage, forever<br>
+      • Anyone with the link can upload &amp; view PDFs — no Google login needed<br>
+      • Files organized by Client → Sub-client → filename<br>
+      • Your existing Supabase Mumbai project — just paste your anon key
+    </div>
+    <div style="background:#FFF8E1;border:1px solid #FDE68A;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:11px;color:#78350F;line-height:1.6">
+      <b>Step 1 — Run this SQL once in Supabase:</b>
+      <textarea readonly style="width:100%;margin-top:8px;height:90px;font-family:monospace;font-size:10px;background:#fff;border:1px solid #FDE68A;border-radius:6px;padding:8px;resize:none;line-height:1.5">${sqlCode}</textarea>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button onclick="navigator.clipboard.writeText(document.querySelector('#supaModal textarea').value).then(()=>showToast('SQL copied!','ok'))" style="background:#F39C12;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer">Copy SQL</button>
+        <a href="https://supabase.com/dashboard/project/nyyyymtlwfbcqlbbrraxo/sql/new" target="_blank" style="background:#3ECF8E;color:#fff;padding:6px 12px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;display:inline-block">Open SQL Editor ↗</a>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px">Anon / Publishable Key</label>
+      <input type="text" id="supaKeyInput" placeholder="eyJhbGci... or sb_publishable_..." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;background:var(--bg)">
+      <div style="font-size:10px;color:var(--muted2);margin-top:4px">Supabase → Project Settings → API → anon public key</div>
+    </div>`;
+  }
+
+  html+=`</div>
+    <div style="padding:13px 22px;border-top:1px solid var(--border);display:flex;gap:8px;background:#FAFBFC">
+      <button onclick="document.getElementById('supaModal').remove()" style="flex:1;padding:11px;background:var(--surface2);color:var(--muted);border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Cancel</button>`;
+
+  if(connected){
+    html+=`<button onclick="testSupaStorage()" style="flex:1;padding:11px;background:var(--navy);color:#7EB2D6;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Test Storage</button>
+      <button onclick="disconnectSupa()" style="flex:1;padding:11px;background:var(--red);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Disconnect</button>`;
+  } else {
+    html+=`<button onclick="testSupaKey()" style="flex:1;padding:11px;background:var(--navy);color:#7EB2D6;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Test Key</button>
+      <button onclick="connectSupa()" style="flex:2;padding:11px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer">Connect Supabase ✓</button>`;
+  }
+  html+=`</div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+}
+
+async function testSupaKey(){
+  const key=(document.getElementById('supaKeyInput')?.value||'').trim();
+  if(!key){showToast('Enter your anon key first','err');return;}
+  showToast('Testing...','info');
+  try{
+    const res=await fetch('https://scvfkzpsngumsieyvxth.supabase.co/storage/v1/bucket',{
+      headers:{'apikey':key,'Authorization':'Bearer '+key}
+    });
+    if(res.ok){showToast('Key works! Click Connect.','ok');}
+    else if(res.status===401){showToast('Invalid API key','err');}
+    else{showToast('Unexpected error: HTTP '+res.status,'err');}
+  }catch(e){showToast('Network error: '+e.message,'err');}
+}
+
+function connectSupa(){
+  const key=(document.getElementById('supaKeyInput')?.value||'').trim();
+  if(!key){showToast('Enter your anon key','err');return;}
+  supaCfg={url:'https://scvfkzpsngumsieyvxth.supabase.co',key};
+  localStorage.setItem('jb-supa-cl',JSON.stringify(supaCfg));
+  document.getElementById('supaModal')?.remove();
+  updateSupaBanner();
+  updateSupaBtn();
+  showToast('Supabase connected! PDFs now shared with everyone.','ok');
+  // Auto-create bucket
+  createBucket();
+}
+
+function disconnectSupa(){
+  supaCfg=null;
+  localStorage.removeItem('jb-supa-cl');
+  document.getElementById('supaModal')?.remove();
+  updateSupaBanner();
+  updateSupaBtn();
+  showToast('Supabase disconnected','info');
+}
+
+async function testSupaStorage(){
+  if(!supaCfg){showToast('Not connected','err');return;}
+  showToast('Testing storage...','info');
+  try{
+    const res=await fetch(supaCfg.url+'/storage/v1/bucket/jb-client-pdfs',{
+      headers:{'apikey':supaCfg.key,'Authorization':'Bearer '+supaCfg.key}
+    });
+    if(res.ok){showToast('Storage bucket ready! ✅','ok');}
+    else if(res.status===404){
+      showToast('Bucket not found — run the SQL first','err');
+    }else{showToast('Error: HTTP '+res.status,'err');}
+  }catch(e){showToast('Error: '+e.message,'err');}
+}
+
+function updateSupaBtn(){
+  const btn=document.getElementById('supaBtnText');
+  if(btn)btn.textContent=supaCfg?'☁️ Cloud Connected':'Connect Cloud';
+  const sbtn=document.getElementById('supaBtn');
+  if(sbtn){
+    if(supaCfg){sbtn.style.background='#27AE60';sbtn.style.border='none';}
+    else{sbtn.style.background='';sbtn.style.border='';}
+  }
+}
+
+function updateSupaBanner(){
+  const b=document.getElementById('driveBanner');
+  if(!b)return;
+  if(supaCfg){
+    b.style.display='flex';
+    b.style.cssText='display:flex;padding:9px 20px;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:500;line-height:1.5;border-bottom:2px solid #A5D6A7;background:#E8F5E9;color:#1B5E20';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="#27AE60" style="width:16px;height:16px;flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>'
+      +'<span><b>Supabase Cloud Active</b> — PDFs saved to shared cloud. Upload once → visible to everyone with this link. No login needed.</span>'
+      +'<button onclick="openSupaModal()" style="margin-left:auto;background:transparent;border:none;color:#1B5E20;font-weight:700;font-size:11px;cursor:pointer;text-decoration:underline">Manage</button>';
+  }else{
+    b.style.cssText='display:flex;padding:9px 20px;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:500;line-height:1.5;border-bottom:1px solid #FDE68A;background:#FFF8E1;color:#78350F';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="#D97706" style="width:16px;height:16px;flex-shrink:0"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>'
+      +'<span><b>PDFs saved in browser only</b> — not shared. <span onclick="openSupaModal()" style="cursor:pointer;font-weight:700;text-decoration:underline">Connect Supabase</span> so everyone can see all PDFs.</span>';
+  }
+}
+
+function openSheetsModal(){
+  document.getElementById('sheetsModal').classList.add('open');
+  if(sheetsCfg?.url) document.getElementById('sheetsUrl').value=sheetsCfg.url;
+}
+function saveSheetsCfg(){
+  const url=document.getElementById('sheetsUrl').value.trim();
+  if(!url||!url.includes('script.google.com')){showToast('Invalid URL','err');return;}
+  sheetsCfg={url};
+  localStorage.setItem('jb-sheets-v2',JSON.stringify(sheetsCfg));
+  document.getElementById('sheetsModal').classList.remove('open');
+  showToast('Connected! Syncing…','ok');
+  syncSheets();
+}
+function scheduleSync(){clearTimeout(autoSyncTimer);autoSyncTimer=setTimeout(()=>{if(sheetsCfg)syncSheets();},4000);}
+async function syncSheets(){
+  if(!sheetsCfg?.url) return;
+  setSyncState('saving','Syncing…');
+  const headers=['#','Client','Location','Sub Client','Batch','Month/Year','QTY','Status','Contact','Phone','Email','AMC Start','AMC End','Install Date','Serial No','Notes'];
+  const rows=DATA.map((r,i)=>[i+1,r.client,r.location,r.sub,r.batch,r.month,r.qty,r.status,r.contact,r.phone,r.email,r.amc_start,r.amc_end,r.install_date,r.serial,r.notes]);
+  try{
+    await fetch(sheetsCfg.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({headers,rows})});
+    const now=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('lastSync').textContent='Last sync: '+now;
+    setSyncState('ok','Synced ✓');
+  }catch(e){setSyncState('err','Sync failed');}
+}
+function setSyncState(s,t){
+  document.getElementById('syncDot').className='sync-dot'+(s==='saving'?' saving':s==='err'?' err':'');
+  document.getElementById('syncText').textContent=t;
+}
+
+// ── EXCEL EXPORT ──
+function exportExcel(){
+  const wb=XLSX.utils.book_new();
+  const rows=[['#','Client','Location','Sub Client','Batch','Month/Year','QTY','Status','Contact','Phone','Email','Designation','AMC Start','AMC End','Install Date','Serial No','Notes','PDF Count']];
+  DATA.forEach((r,i)=>rows.push([i+1,r.client,r.location,r.sub,r.batch,r.month,r.qty,r.status,r.contact,r.phone,r.email,r.designation,r.amc_start,r.amc_end,r.install_date,r.serial,r.notes,(pdfs['id_'+r.id]||[]).length]));
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{w:4},{w:22},{w:13},{w:18},{w:12},{w:12},{w:7},{w:15},{w:18},{w:14},{w:22},{w:16},{w:12},{w:12},{w:13},{w:14},{w:25},{w:10}];
+  XLSX.utils.book_append_sheet(wb,ws,'Clients');
+  XLSX.writeFile(wb,'JB_Clients_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showToast('Excel downloaded!','ok');
+}
+
+// ── TOAST ──
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast'),ic=document.getElementById('toastIco');
+  document.getElementById('toastMsg').textContent=msg;
+  ic.className='t-ico t-'+type;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ── INIT ──
+load();updateKPIs();renderAll();setSyncState('ok','Ready');
+setInterval(()=>{if(sheetsCfg)syncSheets();},10*60*1000);
+updateSupaBanner();
+updateSupaBtn();
+</script>
+</body>
+</html>
